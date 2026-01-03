@@ -1,0 +1,165 @@
+# Project: Royal Palms Hotel Management System
+# ABMI/02599 ABDIAZIZ ABDIKADIR
+
+class HotelService:
+    def __init__(self, service_id, name, base_cost):
+        self.service_id = service_id
+        self.name = name
+        self.base_cost = base_cost
+
+    def calculate_cost(self):
+        return self.base_cost
+
+    def get_details(self):
+        return f"ID: {self.service_id} | Service: {self.name} | Base Cost: ${self.base_cost}"
+
+class Accommodation(HotelService):
+    def __init__(self, service_id, name, base_cost, room_type):
+        super().__init__(service_id, name, base_cost)
+        self.room_type = room_type
+
+    def calculate_cost(self):
+        if self.room_type == "Suite":
+            return self.base_cost * 1.20 
+        return self.base_cost
+
+    def get_details(self):
+        return f"ID: {self.service_id} | Room: {self.name} ({self.room_type}) | Cost: ${self.calculate_cost()}"
+
+class Dining(HotelService):
+    def __init__(self, service_id, name, base_cost, meal_plan):
+        super().__init__(service_id, name, base_cost)
+        self.meal_plan = meal_plan
+
+    def calculate_cost(self):
+        return self.base_cost
+
+    def get_details(self):
+        return f"ID: {self.service_id} | Dining: {self.name} ({self.meal_plan}) | Cost: ${self.base_cost}"
+
+records = []
+
+def initialize_data():
+    records.append(Accommodation("101", "Ocean View", 150.0, "Standard"))
+    records.append(Accommodation("102", "Presidential", 500.0, "Suite"))
+    records.append(Dining("201", "Buffet Breakfast", 25.0, "All You Can Eat"))
+    records.append(Dining("202", "Romantic Dinner", 80.0, "Set Menu"))
+    records.append(Accommodation("103", "Garden Villa", 200.0, "Standard"))
+
+def add_record():
+    print("\n--- Add New Service ---")
+    s_id = input("Enter Service ID: ")
+    name = input("Enter Service Name: ")
+    cost = float(input("Enter Base Cost: "))
+    s_type = input("Type (1-Room, 2-Dining): ")
+    
+    if s_type == "1":
+        r_type = input("Room Type (Standard/Suite): ")
+        records.append(Accommodation(s_id, name, cost, r_type))
+    elif s_type == "2":
+        m_plan = input("Meal Plan: ")
+        records.append(Dining(s_id, name, cost, m_plan))
+    print("Record added successfully.")
+
+def view_records():
+    print("\n--- Current Services ---")
+    if not records:
+        print("No records found.")
+    for record in records:
+        print(record.get_details())
+
+def search_record():
+    print("\n--- Search Record ---")
+    search_id = input("Enter ID to search: ")
+    found = False
+    for record in records:
+        if record.service_id == search_id:
+            print("Found:", record.get_details())
+            found = True
+            break
+    if not found:
+        print("Record not found.")
+
+def update_record():
+    print("\n--- Update Record ---")
+    search_id = input("Enter ID to update: ")
+    found = False
+    for record in records:
+        if record.service_id == search_id:
+            print(f"Current Name: {record.name}")
+            new_name = input("Enter New Name: ")
+            record.name = new_name
+            print("Record updated successfully.")
+            found = True
+            break
+    if not found:
+        print("Record not found.")
+
+def purchase_service():
+    print("\n--- Purchase Service ---")
+    print("Available Services:")
+    for idx, record in enumerate(records):
+        print(f"{idx + 1}. {record.name} - ${record.calculate_cost()}")
+    
+    try:
+        choice = int(input("Select a service number: ")) - 1
+        if 0 <= choice < len(records):
+            selected_item = records[choice]
+            base_price = selected_item.calculate_cost()
+            
+            discount = 0.0
+            if base_price > 100:
+                discount = 0.10 
+            
+            final_price = base_price * (1 - discount)
+            
+            print(f"\nSelected: {selected_item.name}")
+            print("Payment Method: 1. Credit/Debit Card  2. Mpesa")
+            pay_method = input("Choose method: ")
+            method_name = "Mpesa" if pay_method == "2" else "Credit/Debit Card"
+            
+            print("\n" + "="*30)
+            print("       RECEIPT       ")
+            print("="*30)
+            print(f"Service:     {selected_item.name}")
+            print(f"Base Cost:   ${base_price:.2f}")
+            print(f"Discount:    {discount*100}% (-${base_price * discount:.2f})")
+            print(f"Total Due:   ${final_price:.2f}")
+            print(f"Paid via:    {method_name}")
+            print("="*30 + "\n")
+        else:
+            print("Invalid selection.")
+    except ValueError:
+        print("Invalid input.")
+
+def main():
+    initialize_data()
+    while True:
+        print("\n=== ROYAL PALMS MANAGEMENT SYSTEM ===")
+        print("1. Admin: Add new record")
+        print("2. Admin: View all records")
+        print("3. Admin: Search by ID")
+        print("4. Admin: Update a record")
+        print("5. User: Purchase Service/Product")
+        print("6. Exit")
+        
+        choice = input("Enter choice: ")
+        
+        if choice == "1":
+            add_record()
+        elif choice == "2":
+            view_records()
+        elif choice == "3":
+            search_record()
+        elif choice == "4":
+            update_record()
+        elif choice == "5":
+            purchase_service()
+        elif choice == "6":
+            print("Exiting system...")
+            break
+        else:
+            print("Invalid choice, please try again.")
+
+if __name__ == "__main__":
+    main()
